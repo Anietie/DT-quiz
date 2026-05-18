@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICT 516 — Design Thinking Exam Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d0d0d;--surface:#161616;--surface2:#1e1e1e;--border:#2a2a2a;--accent:#d4f542;--text:#f0f0f0;--muted:#7a7a7a;--correct:#4ade80;--wrong:#f87171;--correct-bg:rgba(74,222,128,0.08);--wrong-bg:rgba(248,113,113,0.08);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.6;}
+  #splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:2rem;text-align:center;}
+  .splash-tag{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.25em;color:var(--accent);text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.6s 0.2s forwards;}
+  .splash-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.8rem,7vw,5.5rem);line-height:0.95;letter-spacing:-0.03em;margin-bottom:0.5rem;opacity:0;animation:fadeUp 0.6s 0.4s forwards;}
+  .splash-title span{color:var(--accent);}
+  .splash-sub{font-size:1rem;color:var(--muted);margin-bottom:3rem;opacity:0;animation:fadeUp 0.6s 0.6s forwards;}
+  .splash-stats{display:flex;gap:1.5rem;margin-bottom:3rem;opacity:0;animation:fadeUp 0.6s 0.8s forwards;flex-wrap:wrap;justify-content:center;}
+  .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.8rem;text-align:center;}
+  .stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);display:block;}
+  .stat-label{font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;}
+  .start-btn{background:var(--accent);color:#0d0d0d;border:none;border-radius:10px;padding:1rem 3rem;font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;cursor:pointer;transition:all 0.2s;opacity:0;animation:fadeUp 0.6s 1s forwards;letter-spacing:0.02em;}
+  .start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,245,66,0.35);}
+  #quiz-app{display:none;min-height:100vh;padding:2rem 1rem 4rem;max-width:780px;margin:0 auto;position:relative;z-index:1;}
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+  .quiz-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-0.02em;}
+  .quiz-logo span{color:var(--accent);}
+  .score-pill{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:0.5rem 1.2rem;font-family:'DM Mono',monospace;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;}
+  .score-val{color:var(--accent);font-weight:500;font-size:1rem;}
+  .progress-wrap{margin-bottom:2rem;}
+  .progress-meta{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:0.5rem;letter-spacing:0.05em;}
+  .progress-bar{height:4px;background:var(--surface2);border-radius:999px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:999px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);width:0%;}
+  .q-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:1.5rem;animation:slideIn 0.4s cubic-bezier(0.4,0,0.2,1);}
+  @keyframes slideIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .q-num{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.8rem;}
+  .q-topic{display:inline-block;background:rgba(212,245,66,0.08);color:var(--accent);font-size:0.65rem;font-family:'DM Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;padding:0.2rem 0.6rem;border-radius:4px;margin-bottom:1rem;border:1px solid rgba(212,245,66,0.15);}
+  .q-text{font-size:1.05rem;font-weight:500;line-height:1.6;color:var(--text);}
+  .options-grid{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem;}
+  .opt-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:1rem 1.2rem;text-align:left;cursor:pointer;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;transition:all 0.18s;display:flex;align-items:flex-start;gap:0.8rem;line-height:1.4;}
+  .opt-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(212,245,66,0.04);transform:translateX(4px);}
+  .opt-letter{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);min-width:1.2rem;font-weight:500;text-transform:uppercase;padding-top:0.15rem;}
+  .opt-btn.correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);}
+  .opt-btn.correct .opt-letter{color:var(--correct);}
+  .opt-btn.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);}
+  .opt-btn.wrong .opt-letter{color:var(--wrong);}
+  .opt-btn:disabled{cursor:default;}
+  .feedback-box{display:none;padding:1rem 1.2rem;border-radius:10px;font-size:0.9rem;line-height:1.5;margin-bottom:1.5rem;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  .feedback-box.correct-fb{background:var(--correct-bg);border:1px solid rgba(74,222,128,0.25);color:var(--correct);}
+  .feedback-box.wrong-fb{background:var(--wrong-bg);border:1px solid rgba(248,113,113,0.25);color:#f0f0f0;}
+  .fb-label{font-weight:700;font-family:'Syne',sans-serif;margin-bottom:0.3rem;font-size:0.85rem;letter-spacing:0.05em;text-transform:uppercase;}
+  .wrong-fb .fb-label{color:var(--wrong);}
+  .fb-answer{color:var(--correct);font-weight:600;}
+  .next-btn{display:none;width:100%;background:var(--accent);color:#0d0d0d;border:none;border-radius:10px;padding:1rem;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;}
+  .next-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(212,245,66,0.3);}
+  #results{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:2rem;text-align:center;position:relative;z-index:1;}
+  .result-tag{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:1rem;}
+  .result-score-big{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(5rem,18vw,10rem);line-height:1;color:var(--accent);letter-spacing:-0.04em;}
+  .result-denom{font-family:'Syne',sans-serif;font-size:1.5rem;color:var(--muted);margin-bottom:1.5rem;}
+  .result-msg{font-size:1.1rem;color:var(--text);margin-bottom:0.5rem;font-weight:500;}
+  .result-pct{font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--muted);margin-bottom:2rem;}
+  .result-bars{display:flex;gap:3px;margin-bottom:2.5rem;flex-wrap:wrap;justify-content:center;max-width:700px;}
+  .r-bar{width:10px;height:32px;border-radius:3px;}
+  .r-bar.c{background:var(--correct);}
+  .r-bar.w{background:var(--wrong);}
+  .restart-btn{background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:10px;padding:0.9rem 2.5rem;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;}
+  .restart-btn:hover{border-color:var(--accent);color:var(--accent);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .confetti-piece{position:fixed;width:8px;height:8px;pointer-events:none;z-index:999;border-radius:2px;animation:confettiFall linear forwards;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+  @media(max-width:520px){.splash-stats{gap:0.8rem}.stat-box{padding:0.9rem 1.2rem}.q-card{padding:1.4rem}.q-text{font-size:0.95rem}.opt-btn{font-size:0.88rem;padding:0.85rem 1rem}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-tag">ICT 516 · Design Thinking · Exam Prep</div>
+  <h1 class="splash-title">DESIGN<br><span>TH!NKING</span></h1>
+  <p class="splash-sub">Every line. Every concept. Every stage. Nothing skipped.</p>
+  <div class="splash-stats">
+    <div class="stat-box"><span class="stat-num" id="total-count">0</span><span class="stat-label">Questions</span></div>
+    <div class="stat-box"><span class="stat-num">7</span><span class="stat-label">Stages</span></div>
+    <div class="stat-box"><span class="stat-num">15</span><span class="stat-label">Topics</span></div>
+    <div class="stat-box"><span class="stat-num">MCQ</span><span class="stat-label">Format</span></div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Start Exam Prep →</button>
+</div>
+
+<div id="quiz-app">
+  <div class="quiz-header">
+    <div class="quiz-logo">DT<span>!</span>NKING</div>
+    <div class="score-pill">Score <span class="score-val" id="score-disp">0</span> / <span id="total-disp">0</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-meta"><span id="q-counter">Question 1</span><span id="q-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+  <div class="q-card">
+    <div class="q-num" id="q-num-label">Q01</div>
+    <div class="q-topic" id="q-topic-label">Topic</div>
+    <div class="q-text" id="q-text">Loading...</div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback-box" id="feedback-box">
+    <div class="fb-label" id="fb-label"></div>
+    <div id="fb-body"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQ()">Next Question →</button>
+</div>
+
+<div id="results">
+  <div class="result-tag">Exam Complete</div>
+  <div class="result-score-big" id="res-score">0</div>
+  <div class="result-denom" id="res-denom">/ 0</div>
+  <div class="result-msg" id="res-msg"></div>
+  <div class="result-pct" id="res-pct"></div>
+  <div class="result-bars" id="res-bars"></div>
+  <button class="restart-btn" onclick="restartQuiz()">↺ Try Again</button>
+</div>
+
+<script>
+const ALL_QUESTIONS=[
+/* ── INTRODUCTION ── */
+{t:"Introduction",q:"The text states that design 'is not a thing' — it is described as what?",o:["A finished product","A technical specification","A process of thinking","A visual artefact"],a:2},
+{t:"Introduction",q:"Design thinking is described as what kind of method?",o:["A linear step-by-step method","An iterative method that helps resolve issues, alternatives and solutions","A mathematical modelling method","A solo creative method"],a:1},
+{t:"Introduction",q:"The design process can be said to comprise exactly how many stages?",o:["Five","Six","Seven","Eight"],a:2},
+{t:"Introduction",q:"Which is the CORRECT full sequence of the seven design stages?",o:["Define, Plan, Create, Test, Review, Launch, Evaluate","Brief, Research, Sketch, Prototype, Test, Deliver, Review","Define, Research, Ideate, Prototype, Select, Implement, Learn","Empathise, Define, Ideate, Prototype, Test, Implement, Learn"],a:2},
+{t:"Introduction",q:"The design process channels creativity towards what?",o:["The most artistic result","A viable, practical solution to the design problem meeting or excelling the stated aims of the brief","The designer's personal vision","Minimising the number of stages"],a:1},
+{t:"Introduction",q:"Design is described as an activity that serves which two goals?",o:["Aesthetic and technical","Social and political","Economic and creative","Academic and practical"],a:2},
+{t:"Introduction",q:"Different solutions for the same brief can differ widely in levels of what?",o:["Cost and time only","Creativity, practicality and originality","Colour and typography","Format and material"],a:1},
+{t:"Introduction",q:"The book aims to examine how a designer can generate and resolve ideas to produce designs that best meet what?",o:["Government standards","The designer's aesthetic preference","The stated aims of a brief","Competitor benchmarks"],a:2},
+
+/* ── IMPORTANCE OF DESIGN THINKING ── */
+{t:"Importance of DT",q:"Design thinking is a human-centred technique that puts people at the centre of what?",o:["The financial model","The development process","The printing process","The research database"],a:1},
+{t:"Importance of DT",q:"Being human-centred enables you to create products and services tailored to whom?",o:["The design team","Government regulation","Your client or audience's needs","Industry benchmarks"],a:2},
+{t:"Importance of DT",q:"The 'iterative process' aspect of design thinking is used to do what?",o:["Reduce team size","Win more clients","Optimise products, services and business processes","Create faster prototypes"],a:2},
+{t:"Importance of DT",q:"Design thinking 'redefines problems' — the text says problems are what?",o:["Simple and well-documented","Human-centred, complex and too poorly understood","Primarily financial","Mainly technical"],a:1},
+{t:"Importance of DT",q:"Why is it important to develop empathy with the target user?",o:["To reduce costs","So you can understand their thoughts, emotions and motivations","To speed up research","To win awards"],a:1},
+{t:"Importance of DT",q:"Which of the following is listed as a key characteristic of design thinking?",o:["Hands-on approach to prototyping and testing","Focus purely on financial profit","Elimination of user feedback","Standardising all designs"],a:0},
+
+/* ── DESIGN PROCESS OVERVIEW ── */
+{t:"Design Process",q:"The design process overview states the FIRST thing that must happen is what?",o:["A prototype must be built","Brainstorming begins","The design problem and target audience must be defined","A colour scheme is chosen"],a:2},
+{t:"Design Process",q:"In the process stage table, what word is paired with the 'Define' stage?",o:["Solution","Resolve","Background","Brief"],a:3},
+{t:"Design Process",q:"In the process stage table, what word is paired with the 'Research' stage?",o:["Delivery","Background","Rationale","Resolve"],a:1},
+{t:"Design Process",q:"In the process stage table, what word is paired with the 'Ideate' stage?",o:["Background","Delivery","Rationale","Solution"],a:3},
+{t:"Design Process",q:"In the process stage table, what word is paired with the 'Prototype' stage?",o:["Rationale","Solution","Resolve","Delivery"],a:2},
+{t:"Design Process",q:"In the process stage table, what word is paired with the 'Select' stage?",o:["Resolve","Background","Rationale","Delivery"],a:2},
+{t:"Design Process",q:"In the process stage table, what word is paired with the 'Implement' stage?",o:["Solution","Delivery","Rationale","Resolve"],a:1},
+{t:"Design Process",q:"The Research stage identifies potential what?",o:["Colour palettes","Obstacles","Budgets","Typefaces"],a:1},
+{t:"Design Process",q:"What does the Learn stage help designers determine?",o:["Whether the prototype needs rebuilding","Whether it met the goals of the brief and what improvements can be made","Whether the client is profitable","Whether the team needs to grow"],a:1},
+
+/* ── STAGE 1: DEFINE ── */
+{t:"Stage 1 – Define",q:"What does the Define stage primarily establish?",o:["The final colour scheme","The production budget","What the problem is","The final design solution"],a:2},
+{t:"Stage 1 – Define",q:"What does a design brief present?",o:["The designer's portfolio","The client's requirements for a job","A list of competitor designs","A prototype sketch"],a:1},
+{t:"Stage 1 – Define",q:"A brief may be verbal or written and contains a specific goal but may also allow for what?",o:["Multiple budgets","Varying interpretations","Different designers","Multiple clients"],a:1},
+{t:"Stage 1 – Define",q:"If a brief is not robust enough, the text says it may need to be what?",o:["Discarded completely","Rewritten and rewritten again","Shortened to a single page","Illustrated with images"],a:1},
+{t:"Stage 1 – Define",q:"'Do you agree on the definition of terms?' appears in which stage's checklist?",o:["Stage 2 Research","Stage 3 Ideate","Stage 5 Select","Stage 1 Define — brief checklist"],a:3},
+{t:"Stage 1 – Define",q:"'Can you manage client expectations?' is a question from which checklist?",o:["Stage 3 Ideate","Stage 2 Research","Stage 6 Implement","Stage 1 Define — brief checklist"],a:3},
+{t:"Stage 1 – Define",q:"The 'Who' objective question asks about what?",o:["The project budget","The client and target audience — size, nature, characteristics","When the design is needed","Where the design will be used"],a:1},
+{t:"Stage 1 – Define",q:"The 'What' objective question asks about what?",o:["The budget","The target audience","When the design is needed","What design solution the client is thinking of — print, web, video"],a:3},
+{t:"Stage 1 – Define",q:"The 'When' objective question relates to what?",o:["Media and location","Why the client needs a design","Budget and distribution","Project timescales and how long the design will be needed"],a:3},
+{t:"Stage 1 – Define",q:"The 'Where' objective question relates to what?",o:["Project timescales","Why the client needs a design","How the solution will be implemented","Where the design will be used — media, location, country"],a:3},
+{t:"Stage 1 – Define",q:"The 'Why' objective question asks about what?",o:["Project timescales","Budget and distribution","Why the client thinks a design solution is required","What media will be used"],a:2},
+{t:"Stage 1 – Define",q:"The '+How' question asks about what?",o:["How the design will look","How the solution will be implemented — budget, distribution, campaign","How the team is structured","How long the project takes"],a:1},
+{t:"Stage 1 – Define",q:"What is a design 'proposition'?",o:["A legal contract","A financial cost estimate","A type of prototype material","The general ideas and values a design intends to present to and be internalised by the target audience"],a:3},
+{t:"Stage 1 – Define",q:"The proposition needs to go beyond simply describing what?",o:["The colour scheme","The budget","'What' someone does","The target audience size"],a:2},
+{t:"Stage 1 – Define",q:"Spending time on the proposition makes subsequent design thinking time what?",o:["Shorter and cheaper","More colourful","Less structured","Focused and meaningful"],a:3},
+{t:"Stage 1 – Define",q:"The three overlapping concepts in the proposition diagram are what?",o:["Colour, Form, Texture","Research, Ideation, Prototype","Product, Proposition, Values","Client, Designer, User"],a:2},
+
+/* ── STAGE 2: RESEARCH ── */
+{t:"Stage 2 – Research",q:"When does a designer start searching for information?",o:["Before the brief is written","During prototyping","After design selection","Once the brief has been defined and agreed"],a:3},
+{t:"Stage 2 – Research",q:"Quantitative research gives you what?",o:["Why consumers behave as they do","Lifestyle descriptions","Cultural insights","Numbers about the size and composition of target user groups"],a:3},
+{t:"Stage 2 – Research",q:"Qualitative research gives you what?",o:["Statistical sales data","Total market value","What the user group buys, consumes and what their lifestyle is like","Annual sales volume"],a:2},
+{t:"Stage 2 – Research",q:"A 'user profile' includes factors such as education, career, holiday destinations and what else?",o:["Bank account details","Number of children","Height and weight","Musical tastes"],a:3},
+{t:"Stage 2 – Research",q:"Primary research is feedback generated during the learning phase of what?",o:["A current project","A government-funded study","A competitor's project","A previous project with the same or similar clients"],a:3},
+{t:"Stage 2 – Research",q:"Secondary research provides a clear view of what?",o:["The design brief","The client's budget","The designer's previous work","How a market is structured — demographic breakdown and historic performance"],a:3},
+{t:"Stage 2 – Research",q:"'What is the typical lifestyle of the user group?' appears in which checklist?",o:["Stage 1 Define","Stage 3 Ideate","Stage 5 Select","Stage 2 Research"],a:3},
+{t:"Stage 2 – Research",q:"'What are the aspirations of the user group?' appears in which checklist?",o:["Stage 1 Define","Stage 3 Ideate","Stage 7 Learn","Stage 2 Research"],a:3},
+
+/* ── DRIVERS & INFORMATION TYPES ── */
+{t:"Research: Drivers",q:"What are 'drivers' in the research stage?",o:["Team leaders in a design agency","Software tools used in design","Printing machines","Knowledge and conditions that initiate and support activities for which the design was created"],a:3},
+{t:"Research: Drivers",q:"Drivers can include things such as what — as given in the text?",o:["Team structure and salaries","Software versions","Page format standards","Fashions and musical trends of the day"],a:3},
+{t:"Research: Drivers",q:"The research stage aims to identify drivers AND what else that could impede success?",o:["New colour trends","The client's financial projections","New typeface trends","Barriers that could impede the success of a design"],a:3},
+{t:"Research: Drivers",q:"The example given about market forces states that the newspaper sector is moving towards what?",o:["Television advertising","Radio broadcasts","Physical bookshop distribution","Online publication and tablet-format publication"],a:3},
+{t:"Research: Info",q:"'Total market sales value and annual sales volume' are examples of what type of information?",o:["Qualitative","Primary","Cognitive","Quantitative"],a:3},
+{t:"Research: Info",q:"Qualitative information allows the design team to understand what?",o:["The size of the target market","Annual revenue figures","Statistical sales volumes","Why things are as they are and why people respond to certain stimuli"],a:3},
+{t:"Research: Info",q:"A 'Statistical survey' does what?",o:["Assesses public opinion","Collects quantitative information from numerical data by sampling from a population","Rewards participants for information","Asks questions in a monthly shared survey"],a:1},
+{t:"Research: Info",q:"An 'Opinion poll' does what?",o:["Collects data for marketing purposes","Rewards participants for information","Asks questions in a monthly shared survey","Assesses public opinion using sampling"],a:3},
+{t:"Research: Info",q:"'Quantitative market research' is used specifically for what?",o:["Rewarding participants","Assessing public opinion","Measuring brand awareness only","Collecting data for marketing purposes"],a:3},
+{t:"Research: Info",q:"'Paid statistical surveys' are distinct because they do what?",o:["Use random sampling only","Focus exclusively on income data","Are conducted only online","Reward participants for providing information about consumption habits"],a:3},
+{t:"Research: Info",q:"'Omnibus surveys' ask questions in what kind of format?",o:["A daily one-to-one interview","An annual government census","A focus group of 50 people","A regular shared monthly survey"],a:3},
+{t:"Research: Info",q:"'Questionnaires' are defined as what?",o:["A type of focus group","A statistical report","A paid survey method","A set of questions"],a:3},
+
+/* ── TARGET GROUPS & SAMPLES ── */
+{t:"Target Groups & Samples",q:"A sample group is typically how many people?",o:["1 to 3","20 to 30","50 to 100","5 to 10"],a:3},
+{t:"Target Groups & Samples",q:"A sample group is used for what three methods?",o:["Sketching, prototyping and testing","Printing, binding and distribution","Brainstorming, voting and scoring","One-to-one interviews, questionnaires and focus groups"],a:3},
+{t:"Target Groups & Samples",q:"The most important attributes used to define a sample group may include what?",o:["Height, weight and travel habits","Hobbies and marital status","Location and social media use","Age, education and socio-economic group"],a:3},
+{t:"Target Groups & Samples",q:"Sex, education and income level are examples of what type of target group information?",o:["Qualitative","Cognitive","Primary","Quantitative"],a:3},
+{t:"Target Groups & Samples",q:"Motivations and aspirations of a target group are examples of what type of information?",o:["Statistical","Quantitative","Secondary","Qualitative"],a:3},
+{t:"Target Groups & Samples",q:"The 'Cluster and vote' method is used to do what?",o:["Select finishing techniques","Write the design brief","Create a prototype","Identify patterns in a problem area and select appropriate solutions using agreed assessment criteria"],a:3},
+{t:"Target Groups & Samples",q:"The Cluster and vote criteria encourage participants to consider what?",o:["Their own personal preferences","Financial constraints only","The client's existing brand guidelines","The perspectives of other stakeholders"],a:3},
+{t:"Target Groups & Samples",q:"The main learning opportunity comes at the end of the process when what is sought?",o:["New project briefs","More financial investment","New team members","Performance, acceptance and success of the design — fed back into future projects"],a:3},
+
+/* ── STAGE 3: IDEATE ── */
+{t:"Stage 3 – Ideate",q:"During ideation, the design team draws on research gathered and what from the define stage?",o:["Financial projections","The prototype materials","The implementation plan","The proposition and brief objectives"],a:3},
+{t:"Stage 3 – Ideate",q:"Which of the following is listed as an ideation method in the text?",o:["Debossing","Statistical sampling","Die cutting","Adapting something that already exists"],a:3},
+{t:"Stage 3 – Ideate",q:"The 'bottom-up' approach to ideation focuses on what?",o:["The system perspective first","The budget","The final delivery format","The customer or user"],a:3},
+{t:"Stage 3 – Ideate",q:"The 'top-down' analytical approach focuses on what first?",o:["The individual user's preferences","The smallest design element","The financial budget","The system perspective, then drills down to add detail"],a:3},
+{t:"Stage 3 – Ideate",q:"Choosing which ideation method to use depends on factors such as what?",o:["The colour scheme","The number of sample group participants","The finishing technique","How much money is available and how original the design needs to be"],a:3},
+{t:"Stage 3 – Ideate",q:"Stage 3 Ideate checklist asks: 'Which methods will be used for ___________?'",o:["Prototype development","Client communication","Budget allocation","Idea generation"],a:3},
+{t:"Stage 3 – Ideate",q:"As the ideate stage progresses, what may become clear?",o:["The final colour palette","The exact printing costs","The prototype materials needed","Whether there are misunderstandings from the definition stage or insufficient research"],a:3},
+
+/* ── BASIC DESIGN DIRECTIONS ── */
+{t:"Design Directions",q:"What does 'Divergence' mean in design?",o:["Contraction towards a central point","A substantial qualitative change","Merging two brands into one","The expansion or spreading out of something from a central point of origin"],a:3},
+{t:"Design Directions",q:"Divergence is seen as a response to what in society?",o:["Economic recession","Government regulations","Mathematical standardisation","Changing norms and increasingly diverse market segmentations"],a:3},
+{t:"Design Directions",q:"What does 'Convergence' mean in design?",o:["Spreading out from a central point","A substantial qualitative change","Expanding into new markets","The contraction of something towards a central, more generalised state"],a:3},
+{t:"Design Directions",q:"Which example in the text illustrates convergence?",o:["A newspaper moving online","A magazine increasing its page count","A logo redesigned with more colours","A tin of tomatoes returning to a more basic, minimal state"],a:3},
+{t:"Design Directions",q:"What does 'Transformation' involve as a design direction?",o:["Maintaining the existing look of a product","Minimal cosmetic changes","Adding more colour","A substantial qualitative change, such as redesigning a product to facilitate a new distribution method"],a:3},
+{t:"Design Directions",q:"A 'USP' (Unique Selling Point) differentiates a company or product from what?",o:["The client's brief","The design team's preferences","The colour scheme","All other similar companies or products"],a:3},
+{t:"Design Directions",q:"A USP relates to which design direction, as it involves moving away from designs used by similar companies?",o:["Convergence","Transformation","Research","Divergence"],a:3},
+{t:"Design Directions",q:"When choosing a design direction, the team must think about what in relation to competing products?",o:["Whether the design will be cheaper to produce","Whether the design uses the same typeface","Whether the design uses the same colour wheel","Whether the design will stand out or blend in with competitors"],a:3},
+
+/* ── THEMES OF THINKING ── */
+{t:"Themes of Thinking",q:"The 'Focus' tenet in design means what?",o:["Using all available information","Making the design as large as possible","Using the maximum number of colours","Selecting only the key message elements as the focus for the design"],a:3},
+{t:"Themes of Thinking",q:"The 'White space' tenet suggests what?",o:["Fill the page completely","Reduce printing costs","Replace typography with images","Key design elements are allowed to breathe and be easily seen, giving them greater impact"],a:3},
+{t:"Themes of Thinking",q:"'Text minimisation' means what?",o:["No text should be used at all","All text should be in capitals","Text size should be reduced below 8pt","Text should be kept to a minimum with sentences pared down to phrases that have a meaningful impact"],a:3},
+{t:"Themes of Thinking",q:"'Graphic impact' says graphics should do what?",o:["Be as small as possible","Reproduce existing artworks","Always use photographic images only","Create a visual impact that grabs attention and communicates"],a:3},
+{t:"Themes of Thinking",q:"The text warns that graphics that 'go overboard' can be what?",o:["Too cheap to produce","Too minimalist","Too colourful for print","Too large, complicated or noisy"],a:3},
+{t:"Themes of Thinking",q:"Why should designers include an actual scale proof for items like stamps or posters?",o:["To reduce costs","To impress the client","To speed up the select stage","To ensure text and graphics are of sufficient scale to be comfortably read"],a:3},
+{t:"Themes of Thinking",q:"UCD stands for what?",o:["Universal Colour Design","Unique Creative Direction","Unified Communication Development","User-Centred Design"],a:3},
+{t:"Themes of Thinking",q:"UCD places whose needs at the centre of the design process?",o:["The designer","The client","The stakeholder","The user"],a:3},
+
+/* ── INSPIRATION & REFERENCES ── */
+{t:"Inspiration & References",q:"What is an 'ideas book'?",o:["A published textbook on design history","A client proposal document","A budget planning tool","A collection of cuttings, photos, sketches, colour swatches and found objects accumulated to inspire"],a:3},
+{t:"Inspiration & References",q:"Designers often create 'characters' that represent what?",o:["The design team members","The client's competitors","Famous historical designers","The typical target audience — including characteristics, lifestyle, aspirations and consumption habits"],a:3},
+{t:"Inspiration & References",q:"Designers cross-reference contemporary life with by-gone eras and delve into what for visual stimulation?",o:["Government databases","Statistical market reports","Financial forecasting tools","The rich tradition of art and design history"],a:3},
+{t:"Inspiration & References",q:"The text says designers seek inspiration from other creative disciplines such as what?",o:["Engineering and mathematics","Accounting and law","Politics and history","Painting, photography and cinema"],a:3},
+{t:"Inspiration & References",q:"The text says designers browse which places to seek inspiration?",o:["Only art galleries","Only online sources","Only client offices","Art galleries, museums, libraries, bookshops AND graffiti-covered streets and supermarkets"],a:3},
+
+/* ── BRAINSTORMING ── */
+{t:"Brainstorming",q:"What is brainstorming described as?",o:["A solo creative activity","A quantitative research method","A prototype-testing session","A creative group approach to developing ideas and original thinking used in the ideate stage"],a:3},
+{t:"Brainstorming",q:"What is the MOST IMPORTANT rule of brainstorming?",o:["Always set a time limit","Managers must guide the session","Only one idea per person","Do not criticise — any idea is valid"],a:3},
+{t:"Brainstorming",q:"Why should the brainstorming process be manager-free?",o:["To save on meeting room costs","Managers prefer written reports","It is more fun without managers","The presence of line managers may inhibit the process"],a:3},
+{t:"Brainstorming",q:"'Avoid resolve' in brainstorming means what?",o:["Avoid trying to solve the design problem at all","Stop the session when consensus is reached","Avoid scoring ideas","Do not start working up a promising idea during the session — carry on generating ideas"],a:3},
+{t:"Brainstorming",q:"'Work to a target' in brainstorming emphasises what?",o:["Setting a financial target","A quality target for final ideas","A time target of exactly two hours","A numerical target — focus on quantity not quality"],a:3},
+{t:"Brainstorming",q:"The 'clock watch' rule means what?",o:["Ideas should be individually timed","Always brainstorm in the morning","Brainstorming should last exactly one hour","Set a time by which the session ends to keep the process moving"],a:3},
+{t:"Brainstorming",q:"'Let go' as a brainstorming rule means what?",o:["End the session early if tired","Let the manager lead","Let go of all research before the session","Not be afraid of offering odd, wacky or wild ideas and not take the session too seriously"],a:3},
+{t:"Brainstorming",q:"'Visualisation' as an additional brainstorming method aims to do what?",o:["Replace the brainstorming session","Create the final prototype","Score all ideas numerically","Provide feedback that fosters further creativity and builds upon ideas and themes"],a:3},
+{t:"Brainstorming",q:"In 'Groups and voting', smaller groups each address particular what?",o:["Financial concerns","Printing specifications","Client relationships","Concerns or challenges — e.g. one group on aesthetics, another on cost reduction"],a:3},
+{t:"Brainstorming",q:"Assessment criteria for brainstorming can include a scoring system such as what?",o:["Only a percentage score","Only a financial weighting","Only a three-star rating","A scale rating or a simple yes/no about whether the criterion has been met"],a:3},
+{t:"Brainstorming",q:"Brainstorming assessment criteria can include cost, resources, time and what else?",o:["Colour preferences","Number of designers","Font choices","Purpose — or fitness for purpose"],a:3},
+
+/* ── SKETCHING & PRESENTING ── */
+{t:"Sketching & Presenting",q:"Why do most designers sketch?",o:["To create the final artwork","To replace brainstorming","To impress clients at proposals","To quickly put ideas down on paper throughout the process"],a:3},
+{t:"Sketching & Presenting",q:"In research, sketching can form part of creating what?",o:["The design brief","The final logo","The production cost estimate","Character profiles that represent who the target audience is"],a:3},
+{t:"Sketching & Presenting",q:"Why must all candidate design solutions be presented in the same way where possible?",o:["To save time","To reduce printing costs","Because clients prefer consistency","So as not to introduce any bias towards one design"],a:3},
+{t:"Sketching & Presenting",q:"When presenting ideas, it is important not to do what?",o:["Use colour","Use sketches","Mention the budget","Make assumptions about how the client will interpret the presentation"],a:3},
+{t:"Sketching & Presenting",q:"The presentation must include what so the client can make a decision?",o:["Only the cost breakdown","Only visual mock-ups","Only the designer's preferred solution","All relevant information including a clear idea about the scale of the final production"],a:3},
+
+/* ── THINKING IN IMAGES ── */
+{t:"Thinking in Images",q:"Images are a prominent part of graphic design because they can do what?",o:["Reduce print costs entirely","Replace all typography","Communicate only danger","Convey an idea or a lot of information very quickly"],a:3},
+{t:"Thinking in Images",q:"The text states 'a picture paints how many words'?",o:["Five hundred","A hundred","Ten thousand","A thousand"],a:3},
+{t:"Thinking in Images",q:"Images can have different cultural and social interpretations shaped by what?",o:["The cost of printing","The typeface used alongside them","The number of colours used","The contexts within which they are used"],a:3},
+{t:"Thinking in Images",q:"Which of the following is listed as a factor influencing the meaning drawn from an image?",o:["The paper weight used","The number of colours used","The binding technique","Appropriation of historical meaning"],a:3},
+{t:"Thinking in Images",q:"A black-and-white sketch conveys what compared to a glossy print?",o:["The same feeling","A higher resolution","A cheaper look only","A different feel"],a:3},
+{t:"Thinking in Images",q:"The inclusion or exclusion of signs and symbols shared by a cultural group influences what?",o:["The printing cost","The choice of typeface","The format of the brief","The meaning drawn from an image"],a:3},
+
+/* ── SIGNS & SEMIOTICS ── */
+{t:"Signs & Semiotics",q:"Semiotics proposes three 'classifiers' — what are they?",o:["Icon, Index, Symbol","Denotation, Cognition and Symbol","Colour, Shape and Text","Sign, System and Context"],a:3},
+{t:"Signs & Semiotics",q:"'Denotation' refers to what?",o:["The hidden cultural meaning of an image","The cognitive interpretation based on experience","A type of printing technique","The literal and primary meaning — exactly what it appears to be"],a:3},
+{t:"Signs & Semiotics",q:"'Cognition' in sign theory means what?",o:["The literal meaning of an image","The denotative reading of a symbol","A finishing technique","Understanding, knowing or interpreting based on what has been perceived, learned or remembered"],a:3},
+{t:"Signs & Semiotics",q:"What is an 'Icon' in semiotic terms?",o:["A software toolbar button only","An abstract symbol with no direct link to its subject","A text-based logo","A graphic element that represents an object, person or something else"],a:3},
+{t:"Signs & Semiotics",q:"An effective illustrative icon reduces a subject to simple characteristics by applying what?",o:["Murphy's Law","Newton's Third Law","Gestalt theory of closure","The laws of parsimony — Ockham's razor — not including too much detail"],a:3},
+{t:"Signs & Semiotics",q:"What is an 'Index' sign?",o:["A sign with no direct link to its object","A purely abstract symbol","An icon that uses photography","A sign where there is a direct link between the sign and the object — e.g. most traffic signs"],a:3},
+{t:"Signs & Semiotics",q:"Traffic signs are given as examples of what type of sign?",o:["Icons","Symbols","Denotative signs","Index signs"],a:3},
+{t:"Signs & Semiotics",q:"What is a 'Symbol' in semiotics?",o:["A graphic with a direct causal link to its subject","A type of index sign","A photograph used as an icon","A pictorial element that communicates a concept without a logical meaning between the symbol and what it represents"],a:3},
+{t:"Signs & Semiotics",q:"Letters of the alphabet are given as examples of what type of sign?",o:["Icons","Index signs","Denotative signs","Symbols"],a:3},
+{t:"Signs & Semiotics",q:"Flags are given as examples of what type of sign?",o:["Icons","Index signs","Denotative signs","Symbols"],a:3},
+
+/* ── SHAPES & HUMOUR ── */
+{t:"Shapes & Humour",q:"'Thinking in shapes' helps the designer address what?",o:["The final colour palette","The number of typefaces used","The printing format","General spatial relationships between design elements"],a:3},
+{t:"Shapes & Humour",q:"Humour in design helps establish what between the design and its target audience?",o:["A financial connection","A legal agreement","A statistical profile","A relationship"],a:3},
+{t:"Shapes & Humour",q:"Humour functions by tapping into what?",o:["Universal design principles","The designer's own personal preferences","Random cultural signals","The shared social and cultural reference points of a group"],a:3},
+{t:"Shapes & Humour",q:"The text says people have a great capacity to find humour even in what?",o:["Expected and obvious places","Only in illustrated content","Only in advertising","The strangest and most unlikely of places"],a:3},
+
+/* ── THINKING IN COLOUR ── */
+{t:"Thinking in Colour",q:"Colour is described as a powerful tool because it can do what?",o:["Reduce print costs","Replace all images in a design","Communicate only danger or warning","Grab attention and make things stand out and look more attractive"],a:3},
+{t:"Thinking in Colour",q:"The subtle and sparing use of colour can do what to a design?",o:["Make it cheaper","Replace the need for good typography","Eliminate the need for white space","Elevate the design and apply emphasis just where it is needed"],a:3},
+{t:"Thinking in Colour",q:"Designers often stick to what when using the colour wheel?",o:["As many colours as possible","Always three colours exactly","Only primary colours","A limited colour palette that they are familiar with"],a:3},
+{t:"Thinking in Colour",q:"'Monochrome' colour selection means what?",o:["Black and white only","Colours that face each other on the wheel","Any three equidistant colours","Any single colour"],a:3},
+{t:"Thinking in Colour",q:"'Complementary or contrasting' colours are colours that do what?",o:["Sit adjacent to each other","Form a triad","Are all the same hue","Face each other on the colour wheel"],a:3},
+{t:"Thinking in Colour",q:"'Split complementary colours' are defined as what?",o:["Any single colour","Colours that face each other","Any three equidistant colours","Two colours adjacent to the complement of the principal colour"],a:3},
+{t:"Thinking in Colour",q:"'Mutual complements' are defined as what?",o:["Any single colour","Colours facing each other","Two adjacent colours and their complements","A triad of equidistant colours and the complementary colour of one of them"],a:3},
+{t:"Thinking in Colour",q:"'Analogous colours' are defined as what?",o:["Colours facing each other","Any single colour","Any three equidistant colours","Two colours on either side of a chosen colour — any three consecutive colour segments"],a:3},
+{t:"Thinking in Colour",q:"'Triad colours' are defined as what?",o:["Any two adjacent colours","Any single colour","Colours facing each other","Any three equidistant colours on the colour wheel"],a:3},
+{t:"Thinking in Colour",q:"'Near complement' is defined as what?",o:["Colours facing each other","Any two adjacent colours","A triad of equidistant colours","The colour adjacent to the complement of the principal colour"],a:3},
+{t:"Thinking in Colour",q:"'Double complements' are defined as what?",o:["Any three equidistant colours","A single colour","Colours facing each other","Two adjacent colours and their two complements"],a:3},
+
+/* ── STAGE 4: PROTOTYPE ── */
+{t:"Stage 4 – Prototype",q:"What happens to the most promising ideas prior to the Select stage?",o:["They are immediately implemented","They are discarded","They are presented directly to the target audience","They may be further worked up and a prototype created to test particular aspects"],a:3},
+{t:"Stage 4 – Prototype",q:"A prototype can test what two aspects of a design?",o:["Only the financial cost","Only the colour scheme","Only the user demographics","Technical feasibility AND the visual aspects of the design"],a:3},
+{t:"Stage 4 – Prototype",q:"A prototype gives the team and client the ability to test a design in how many dimensions?",o:["One","Two","Four","Three"],a:3},
+{t:"Stage 4 – Prototype",q:"What does a prototype allow the design team and client to do?",o:["Skip the Select stage","Create the final artwork","Write the design brief","Visualise and handle a design — getting an idea of its physical presence and tactile qualities"],a:3},
+{t:"Stage 4 – Prototype",q:"Architectural models made from whiteboard illustrate what principle?",o:["Prototypes must be expensive","All prototypes must be to scale","Prototypes replace the need for sketching","A prototype does not need to be made from actual final materials to convey the idea"],a:3},
+{t:"Stage 4 – Prototype",q:"Novel packaging or presentation ideas normally require what?",o:["A statistical survey","A new design brief","A revised colour scheme","The development of a prototype to test their feasibility"],a:3},
+{t:"Stage 4 – Prototype",q:"Stage 4 checklist: 'What elements will the prototype ___________?'",o:["Cost","Select","Deliver","Test"],a:3},
+
+/* ── STAGE 5: SELECT ── */
+{t:"Stage 5 – Select",q:"The Select stage is the point at which what happens?",o:["The brief is written","The prototype is created","The design is delivered to the client","One of the proposed design solutions is chosen"],a:3},
+{t:"Stage 5 – Select",q:"What is the KEY decision criterion in the Select stage?",o:["The lowest cost option","The design the agency prefers","The most technically complex solution","Fitness for purpose — does the design meet the needs and effectively communicate to the target audience?"],a:3},
+{t:"Stage 5 – Select",q:"The winning design typically most closely meets what?",o:["The designer's aesthetic vision","The lowest production budget","The most popular current trend","The design brief objectives"],a:3},
+{t:"Stage 5 – Select",q:"Budget and time constraints should ideally be identified at which stage?",o:["Prototype","Select","Learn","Define"],a:3},
+{t:"Stage 5 – Select",q:"The text acknowledges that the client may make a different choice to the designer's preferred option because of what?",o:["The designer always chooses the correct option","The sample group makes the final decision","The budget always determines the final choice","The client knows its business, market and clients better"],a:3},
+{t:"Stage 5 – Select",q:"What does the client do at the end of the Select stage?",o:["Creates a new brief","Builds a prototype","Runs user focus groups","Signs off the choice, initiating the next stage"],a:3},
+{t:"Stage 5 – Select",q:"Stage 5 checklist: 'Can the design be produced on time and on ___________?'",o:["Brief","Schedule","Specification","Budget"],a:3},
+{t:"Stage 5 – Select",q:"Stage 5 checklist: 'Does the design resonate with the ___________?'",o:["Design team","Client's board","Competitor market","Target audience"],a:3},
+
+/* ── STAGE 6: IMPLEMENT ── */
+{t:"Stage 6 – Implement",q:"During the Implement stage, the designer passes design artwork to whom?",o:["The research team","The sample group","The client's marketing department","The production supplier — printer, web builder or fabricator"],a:3},
+{t:"Stage 6 – Implement",q:"The design team typically provides what during implementation?",o:["Additional brainstorming","More prototypes","Additional target group research","Project management to keep the project on budget and on time"],a:3},
+{t:"Stage 6 – Implement",q:"For print jobs, proofing ensures what?",o:["The design is on budget","The client has changed their mind","The team is aware of finishing options","What is printed matches the artwork supplied"],a:3},
+{t:"Stage 6 – Implement",q:"For websites and electronic media, proofing means testing what?",o:["The printing press","The sample group responses","The brainstorming outcomes","The content AND the visual appearance"],a:3},
+{t:"Stage 6 – Implement",q:"Stage 6 ends with what?",o:["A new design brief","A brainstorming session","Another round of prototyping","The final delivery of the finished job to the client"],a:3},
+{t:"Stage 6 – Implement",q:"The FIRST aspect of implementation thinking is what?",o:["Finishing","Materials selection","Media selection","Format selection"],a:3},
+{t:"Stage 6 – Implement",q:"The SECOND decision in implementation thinking is what?",o:["Format selection","Finishing","Media selection","Materials selection — the materials and substrates that will hold the printed or applied image"],a:3},
+{t:"Stage 6 – Implement",q:"Which of the following is NOT one of the implementation thinking elements listed in the text?",o:["Format","Materials","Finishing","Brainstorming"],a:3},
+{t:"Stage 6 – Implement",q:"Stage 6 checklist: 'Has the artwork been delivered to ___________?'",o:["The target audience","The sample group","The research team","Production professionals"],a:3},
+{t:"Stage 6 – Implement",q:"'Series / continuity' as an implementation element refers to what?",o:["A type of typeface family","A finishing technique for booklets","A type of binding","Maintaining a consistent visual identity across multiple items in a design series"],a:3},
+
+/* ── PRINT FINISHING ── */
+{t:"Print Finishing",q:"'Binding' is defined as what?",o:["Die-cutting along the spine","Stamping a design into a substrate","Applying a coloured foil","A process to gather and securely hold the pages of a publication"],a:3},
+{t:"Print Finishing",q:"'Debossing' produces what kind of effect?",o:["A raised effect","Applies a coloured foil","A screen-printed effect","An indented effect stamped into the substrate"],a:3},
+{t:"Print Finishing",q:"'Embossing' produces what kind of effect?",o:["An indented effect","A coloured foil effect","A screen-printed effect","A raised effect stamped into the substrate"],a:3},
+{t:"Print Finishing",q:"What is a 'Deckle edge'?",o:["A die-cut decorative edge","A folded sheet bound into a publication","A varnished protective edge","The ragged edge of paper as it comes from the paper-making machine"],a:3},
+{t:"Print Finishing",q:"'Die cutting' uses what to decoratively cut away stock?",o:["A laser","A heated foil plate","A thermographic powder","A steel die"],a:3},
+{t:"Print Finishing",q:"'Endpapers' serve what purpose?",o:["They protect the cover from water","They provide an index of the publication","They are the fore-edge printed pages","Pages that secure a text block to the cover boards of a book"],a:3},
+{t:"Print Finishing",q:"'Foil blocking' involves what process?",o:["Stamping into a substrate to create a depression","Passing ink through a screen onto a substrate","Folding a printed sheet into a compact form","Applying a coloured foil to a substrate via a heated die"],a:3},
+{t:"Print Finishing",q:"'Folding' in print finishing is defined as what?",o:["A die-cut technique","Applying a foil coating","A binding process","Turning a printed sheet into a more compact form through horizontal or vertical folds"],a:3},
+{t:"Print Finishing",q:"'Fore-edge printing' means printing where?",o:["On the front cover","On the endpapers","On the back cover only","On the fore edge — the outer edge — of a publication"],a:3},
+{t:"Print Finishing",q:"'Perforation' is described as what?",o:["A raised lettering technique","A type of binding","A varnish coating","An area of a substrate weakened with a die cut so it can be separated or used for a decorative effect"],a:3},
+{t:"Print Finishing",q:"'Screen printing' is a method where what happens?",o:["Ink is applied via a heated die","A design is stamped into a substrate","Paper is folded and bound","Ink is passed through a screen mesh onto a substrate"],a:3},
+{t:"Print Finishing",q:"'Thermography' produces what kind of lettering?",o:["Flat printed lettering","Embossed lettering using a steel die","Screen-printed lettering","Raised lettering produced by fusing thermographic powder in an oven"],a:3},
+{t:"Print Finishing",q:"'Throw outs' in print finishing are what?",o:["Rejected and discarded print proofs","A type of die-cut border","Endpapers at the back of a book","A sheet of paper folded and bound into a publication that opens to a larger dimension"],a:3},
+{t:"Print Finishing",q:"'Tipping-in' is defined as what?",o:["A type of foil blocking","A technique for embossing on the cover","A method of perforation","An insert in a book or magazine that is glued along the binding edge"],a:3},
+{t:"Print Finishing",q:"'Varnishing' is described as what?",o:["A process to gather and hold pages","Stamping a design to produce a raised effect","Applying a coloured foil via a heated die","A colourless substrate coating to protect and enhance the finished piece"],a:3},
+
+/* ── STAGE 7: LEARN ── */
+{t:"Stage 7 – Learn",q:"Stage 7 is described as what kind of stage?",o:["A prototype testing stage","A financial review stage","A brief-writing stage","A feedback stage — seeking to understand what went well and where there is room for improvement"],a:3},
+{t:"Stage 7 – Learn",q:"Following implementation, the client looks for feedback about what?",o:["The design team's salaries","New project briefs","The number of prototypes created","How the design has been received by the target audience and its beneficial effects"],a:3},
+{t:"Stage 7 – Learn",q:"Feedback generated at the Learn stage feeds into which earlier stages?",o:["Only the Ideate stage","Only the Prototype stage","Only the Select stage","The Define and Research stages"],a:3},
+{t:"Stage 7 – Learn",q:"The purpose of Learn stage feedback is to do what?",o:["Increase design team size","Reduce the number of design stages","Choose a new colour palette","Maintain or improve performance or better control the process"],a:3},
+{t:"Stage 7 – Learn",q:"Poor design outcomes may have been caused by what?",o:["Too many designers on the team","Excessive prototype iterations","Using too many colours","Inadequacies in the brief or lack of understanding of the target audience"],a:3},
+{t:"Stage 7 – Learn",q:"Through the feedback process, designers and clients build a shared understanding that does what?",o:["Reduces future client fees","Eliminates the need for research","Speeds up the prototyping stage","Facilitates the production of increasingly optimal solutions in the future"],a:3},
+{t:"Stage 7 – Learn",q:"Stage 7 checklist: 'What aspects can be ___________?'",o:["Eliminated","Reduced","Outsourced","Improved"],a:3},
+{t:"Stage 7 – Learn",q:"Stage 7 checklist: 'How successful was the ___________?'",o:["Brief","Prototype","Sample group","Implementation"],a:3},
+
+/* ── REFINEMENT & CROSS-CUTTING ── */
+{t:"Refinement & Cross-cutting",q:"'Appropriation' as a refinement technique involves what?",o:["Stamping a design into a substrate","Applying foil to a substrate","Scoring ideas numerically","Using or adopting elements from existing sources — adapting historical or cultural meaning for a new design purpose"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Personification' as a refinement technique means what?",o:["Using only photographic images","A type of screen printing","A method of binding","Giving human characteristics or qualities to a non-human product or concept in the design"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Visual metaphors' in design do what?",o:["Use literal and direct images only","Replace all text in a design","Determine the paper format","Represent one concept through a visual image of a related but different concept to communicate meaning indirectly"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Modification' as a design refinement technique refers to what?",o:["Die-cutting the design","Varnishing the substrate","Screen printing the design","Altering or adjusting an existing design idea to improve or develop it further"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Thinking in words' as a refinement technique suggests what?",o:["Using only typography with no images","Minimising all text","Using only capitals in design","Using language, words and text as both a design element and a communication tool — how words look as shapes"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Thinking in proportions' means what?",o:["Using only standard A4 format","Printing at 100% scale always","Matching competitor proportions","Considering the relative size and scale relationships between elements to create hierarchy and visual interest"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Scale' in implementation refers to what?",o:["The colour scale","The scale of the research sample","The scale of the budget","The physical size of the final design output — an easily forgotten aspect when designing on screen"],a:3},
+{t:"Refinement & Cross-cutting",q:"'Media' in the implementation stage refers to what?",o:["Social media only","Printing machines","Screen printing techniques","The type of media used to distribute the design"],a:3},
+];
+
+let questions=[],currentIdx=0,score=0,answered=false,results=[];
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function startQuiz(){
+  questions=shuffle([...ALL_QUESTIONS]);
+  document.getElementById('total-count').textContent=questions.length;
+  document.getElementById('total-disp').textContent=questions.length;
+  currentIdx=0;score=0;answered=false;results=[];
+  document.getElementById('splash').style.display='none';
+  document.getElementById('quiz-app').style.display='block';
+  renderQ();
+}
+
+function renderQ(){
+  const q=questions[currentIdx],total=questions.length;
+  document.getElementById('score-disp').textContent=score;
+  document.getElementById('total-disp').textContent=total;
+  const pct=Math.round((currentIdx/total)*100);
+  document.getElementById('q-counter').textContent=`Question ${currentIdx+1} of ${total}`;
+  document.getElementById('q-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('q-num-label').textContent='Q'+String(currentIdx+1).padStart(2,'0');
+  document.getElementById('q-topic-label').textContent=q.t;
+  document.getElementById('q-text').textContent=q.q;
+  const letters=['A','B','C','D'];
+  const indices=shuffle([0,1,2,3]);
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  indices.forEach((origIdx,pos)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.dataset.orig=origIdx;
+    btn.innerHTML=`<span class="opt-letter">${letters[pos]}</span>${q.o[origIdx]}`;
+    btn.onclick=()=>selectAnswer(origIdx,btn);
+    grid.appendChild(btn);
+  });
+  const fb=document.getElementById('feedback-box');
+  fb.style.display='none';fb.className='feedback-box';
+  document.getElementById('next-btn').style.display='none';
+  answered=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectAnswer(chosenIdx,btnEl){
+  if(answered)return;
+  answered=true;
+  const q=questions[currentIdx];
+  const correct=chosenIdx===q.a;
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    if(parseInt(b.dataset.orig)===q.a)b.classList.add('correct');
+    else if(b===btnEl&&!correct)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('feedback-box');
+  const lbl=document.getElementById('fb-label');
+  const body=document.getElementById('fb-body');
+  if(correct){
+    score++;
+    fb.className='feedback-box correct-fb';
+    lbl.textContent='✓ Correct!';
+    body.textContent="Well done — that's the right answer.";
+    results.push('c');
+  }else{
+    fb.className='feedback-box wrong-fb';
+    lbl.textContent='✗ Incorrect';
+    body.innerHTML=`The correct answer is: <span class="fb-answer">${q.o[q.a]}</span>`;
+    results.push('w');
+  }
+  fb.style.display='block';
+  document.getElementById('score-disp').textContent=score;
+  const nb=document.getElementById('next-btn');
+  nb.textContent=currentIdx<questions.length-1?'Next Question →':'See Results →';
+  nb.style.display='block';
+}
+
+function nextQ(){
+  currentIdx++;
+  if(currentIdx>=questions.length)showResults();
+  else renderQ();
+}
+
+function showResults(){
+  document.getElementById('quiz-app').style.display='none';
+  const resDiv=document.getElementById('results');
+  resDiv.style.display='flex';
+  const total=questions.length,pct=Math.round((score/total)*100);
+  document.getElementById('res-score').textContent=score;
+  document.getElementById('res-denom').textContent='/ '+total;
+  document.getElementById('res-pct').textContent=pct+'% accuracy';
+  let msg='';
+  if(pct>=90)msg='🏆 Outstanding! You\'re exam-ready.';
+  else if(pct>=75)msg='🎯 Great work! Review the weak areas.';
+  else if(pct>=60)msg='📖 Good effort — keep revising tonight.';
+  else if(pct>=40)msg='🔄 More revision needed before 8am!';
+  else msg='📚 Intensive revision recommended right now!';
+  document.getElementById('res-msg').textContent=msg;
+  const barsDiv=document.getElementById('res-bars');
+  barsDiv.innerHTML='';
+  results.forEach(r=>{const b=document.createElement('div');b.className=`r-bar ${r}`;barsDiv.appendChild(b);});
+  if(pct>=70)launchConfetti();
+}
+
+function launchConfetti(){
+  const colors=['#d4f542','#4ade80','#f5a623','#f87171','#60a5fa'];
+  for(let i=0;i<80;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='confetti-piece';
+      c.style.left=Math.random()*100+'vw';
+      c.style.top='-20px';
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration=(2+Math.random()*3)+'s';
+      c.style.animationDelay=(Math.random()*1.5)+'s';
+      c.style.width=c.style.height=(6+Math.random()*8)+'px';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),5500);
+    },i*25);
+  }
+}
+
+function restartQuiz(){
+  document.getElementById('results').style.display='none';
+  document.getElementById('splash').style.display='flex';
+}
+
+window.onload=()=>{document.getElementById('total-count').textContent=ALL_QUESTIONS.length;};
+</script>
+</body>
+</html>
